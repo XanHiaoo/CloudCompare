@@ -122,7 +122,7 @@ void ccGLWindow::requestUpdate()
 {
 	if (!m_autoRefresh)
 	{
-		update();
+		update();//update() 来自Qt 它不会立即刷新，而是告诉系统稍后进行一次刷新。真正的绘制会走到 paintGL() → draw3D() 等渲染流程
 	}
 }
 

@@ -1240,6 +1240,7 @@ void ccGLWindowInterface::zoomGlobal()
 	updateConstellationCenterAndZoom();
 }
 
+//根据给定或当前场景的包围盒，自动设置视图中心（pivot）和相机距离，以便整个场景完整显示在视图中。
 void ccGLWindowInterface::updateConstellationCenterAndZoom(const ccBBox* boundingBox/*=nullptr*/)
 {
 	if (m_bubbleViewModeEnabled)
@@ -4681,6 +4682,7 @@ void ccGLWindowInterface::doPaintGL()
 	}
 
 	//context initialization
+	//获取 OpenGL 上下文结构
 	CC_DRAW_CONTEXT CONTEXT;
 	getContext(CONTEXT);
 
@@ -4691,6 +4693,15 @@ void ccGLWindowInterface::doPaintGL()
 	renderingParams.drawForeground = true;
 
 	//here are all the reasons for which we would like to update the main 3D layer
+	/*决定是否执行主 3D 渲染 pass 的条件：
+
+	没有 FBO（即没画过）
+
+	FBO 被标记为无效（如 deprecate3DLayer()）
+
+	正在截图
+
+	正在进行 LOD 循环*/
 	if (	!m_fbo
 		|| 	m_updateFBO
 		||	m_captureMode.enabled
@@ -4733,6 +4744,19 @@ void ccGLWindowInterface::doPaintGL()
 	//1) left or 'mono' pass
 	{
 		renderingParams.pass = MONO_OR_LEFT_RENDERING_PASS;
+		/*核心调用！
+			渲染函数内部通常包括：
+			调用所有 ccDrawableObject 对象的 draw() 方法。
+
+			对象在其 draw() 实现中使用 OpenGL 进行：
+
+			点云：glDrawArrays(GL_POINTS, ...)
+
+			网格：glDrawElements(...)
+
+			GL shader 激活、Uniform 设置
+
+			投影和视图矩阵传入着色器*/
 		fullRenderingPass(CONTEXT, renderingParams);
 #ifdef DEBUG_TIMINGS
 		debugTimings.push_back(m_timer.nsecsElapsed());
@@ -4748,6 +4772,7 @@ void ccGLWindowInterface::doPaintGL()
 #endif
 	}
 
+	//OpenGL 双缓冲交换，把后台缓冲绘制结果显示出来。
 	swapGLBuffers();
 
 	m_shouldBeRefreshed = false;
@@ -4773,7 +4798,13 @@ void ccGLWindowInterface::doPaintGL()
 #ifdef DEBUG_TIMINGS
 	debugTimings.push_back(m_timer.nsecsElapsed());
 #endif
-
+	//CloudCompare 支持 LOD：先快速绘制低精度，之后分帧更新更高精度数据。
+	/*举例
+		情形	LOD表征
+		拖动旋转大点云	只绘制 10 % 的点
+		停止移动后 100ms	补充绘制剩下的 90 % 点
+		缩放到较远处	自动减少细节，减轻渲染压力
+		静止观察	自动提升至全精度绘制*/
 	if (renderingParams.nextLODState.inProgress)
 	{
 		//if the LOD display process is not finished
@@ -7071,6 +7102,22 @@ bool ccGLWindowInterface::isQuadBufferSupported() const
 	QSurfaceFormat surfaceFormat = getSurfaceFormat();
 	return (surfaceFormat.stereo() && surfaceFormat.swapBehavior() == QSurfaceFormat::DoubleBuffer);
 }
+
+/// <summary>
+/// 这段代码定义了一个静态函数 ccGLWindowInterface::Create，
+/// 其作用是根据是否启用立体视觉（stereoMode）来创建一个 OpenGL 显示窗口对象，
+/// 并将其输出到两个引用参数中：window（接口指针）和 widget（对应 Qt 窗口部件指针）。
+/// 如果 stereoMode == true：
+/// 调用 ccGLWindowStereo::Create(...) 创建一个立体视觉窗口（ccGLWindowStereo）
+/// 返回两个指针：窗口接口和 Qt widget 对象
+/// 把 glWindowStereo 强制赋值为 ccGLWindowInterface* 接口,
+/// 否则（默认）：创建普通 OpenGL 窗口（ccGLWindow）
+/// 同样赋值给 window 和 widget
+/// </summary>
+/// <param name="window"></param>
+/// <param name="widget"></param>
+/// <param name="stereoMode"></param>
+/// <param name="silentInitialization"></param>
 
 void ccGLWindowInterface::Create(	ccGLWindowInterface*& window,
 									QWidget*& widget,

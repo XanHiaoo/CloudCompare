@@ -198,6 +198,12 @@ struct ccGLDrawContext
 	{}
    
 	template<class TYPE>
+
+	/*通过当前Qt OpenGL上下文，返回对应版本的OpenGL函数指针，方便调用特定OpenGL函数。
+	例如调用 context.glFunctions<QOpenGLFunctions_3_3_Core>() 得到3.3核心版本的OpenGL函数指针。
+	底层类似于 GLEW / GLAD 的功能。
+	*/
+
 	TYPE *glFunctions() const
 	{				
 		return qGLContext ? qGLContext->versionFunctions<TYPE>() : 0;

@@ -112,6 +112,8 @@ int main(int argc, char *argv[])
 	ccLog::RegisterInstance(&logger);
 
 	w.show();
+	QString filename = "C:\\Users\\admin\\Desktop\\pcd-test.txt";
+	w.addToDB(QStringList() << filename);
 
 	//files to open are passed as argument
 	if (argc > 1)

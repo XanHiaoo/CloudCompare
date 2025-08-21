@@ -70,10 +70,17 @@ void ccDrawableObject::prepareDisplayForRefresh()
 		m_currentDisplay->toBeRefreshed();
 }
 
+/// ccGenericGLDisplay 是 CloudCompare 项目中的一个OpenGL显示接口类，其主要作用是为各种3D显示窗口（如主窗口、子窗口、插件窗口等）提供统一的渲染和交互接口。
 void ccDrawableObject::setDisplay(ccGenericGLDisplay* win)
 {
 	if (win && m_currentDisplay != win)
 	{
+		/*	win->invalidateViewport();
+		通知新窗口其视口（viewport）需要失效，下次重绘时会重新计算视口参数。
+			win->aboutToBeRemoved(this);
+		通知新窗口，这个对象即将被移除（或切换），窗口可以做一些清理或状态更新。
+			win->deprecate3DLayer();
+		标记新窗口的3D层（Frame Buffer Object）需要更新，下次重绘时会重新渲染3D内容。*/
 		win->invalidateViewport();
 		win->aboutToBeRemoved(this);
 		win->deprecate3DLayer();
@@ -82,6 +89,7 @@ void ccDrawableObject::setDisplay(ccGenericGLDisplay* win)
 	m_currentDisplay = win;
 	if (m_currentDisplay)
 	{
+		//标记当前窗口的 3D 图层（Layer）为“需要重新渲染”，以便下次刷新时更新其 Frame Buffer Object(FBO)。
 		m_currentDisplay->deprecate3DLayer();
 	}
 }

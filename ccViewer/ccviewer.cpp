@@ -501,6 +501,7 @@ ccHObject* ccViewer::addToDB(QStringList filenames)
 
 			addToDB(newGroup);
 
+			//在新导入的点云或网格数据中，设置第一个拥有标量场（Scalar Field, SF）的实体显示颜色条（标量值颜色映射的标尺）。
 			if (!scaleAlreadyDisplayed)
 			{
 				for (unsigned i = 0; i < newGroup->getChildrenNumber(); ++i)
@@ -559,6 +560,7 @@ void ccViewer::addToDB(	ccHObject* entity,
 	entity->setDisplay_recursive(m_glWindow);
 
 	ccHObject* currentRoot = m_glWindow->getSceneDB();
+	//“如果当前 OpenGL 窗口（m_glWindow）已经有一个场景根对象（点云 / 网格 / 组），那就把新的 entity 添加为它的子节点，或重新包成一个新的 root。”
 	if (currentRoot)
 	{
 		//already a pure 'root'

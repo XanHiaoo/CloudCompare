@@ -327,6 +327,10 @@ public: //display
 
 	//recursive equivalents of some of ccDrawableObject methods
 	ccHObject_recursive_call1(setSelected, bool, setSelected_recursive)
+	/// <summary>
+	/// setDisplay_recursive 是一个递归方法。
+	/// 它会对当前对象调用 setDisplay(p)，然后对所有子对象递归调用 setDisplay_recursive(p)。
+	/// </summary>
 	ccHObject_recursive_call1(setDisplay, ccGenericGLDisplay*, setDisplay_recursive)
 	ccHObject_recursive_call1(removeFromDisplay, ccGenericGLDisplay*, removeFromDisplay_recursive)
 	ccHObject_recursive_call0(prepareDisplayForRefresh, prepareDisplayForRefresh_recursive)
